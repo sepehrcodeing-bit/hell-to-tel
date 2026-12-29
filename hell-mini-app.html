@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>Hell_to_Tel | Nova</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #030504;
+      --panel: #08100c;
+      --panel-2: #0b1710;
+      --line: #1d4a32;
+      --text: #d7ffe4;
+      --muted: #8fb69c;
+      --green: #39ff88;
+      --red: #ff3b57;
+      --amber: #ffc857;
+      --shadow: 0 0 28px rgba(57, 255, 136, .14);
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 50% -10%, rgba(57,255,136,.16), transparent 34rem),
+        repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 1px, transparent 1px 4px),
+        var(--bg);
+      font-family: Tahoma, Arial, sans-serif;
+      line-height: 1.75;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(transparent 50%, rgba(0,0,0,.16) 50%);
+      background-size: 100% 4px;
+      mix-blend-mode: overlay;
+      opacity: .45;
+    }
+    .shell { width: min(760px, 100%); margin: 0 auto; padding: 18px 14px 36px; position: relative; }
+    .terminal {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(11,23,16,.96), rgba(5,10,7,.98));
+      box-shadow: var(--shadow), inset 0 0 42px rgba(57,255,136,.035);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 16px; border-bottom: 1px solid var(--line);
+      direction: ltr; font-family: Consolas, "Courier New", monospace; font-size: 12px; color: var(--muted);
+    }
+    .dots { display: flex; gap: 7px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red); box-shadow: 0 0 10px currentColor; }
+    .dot:nth-child(2) { background: var(--amber); }
+    .dot:nth-child(3) { background: var(--green); }
+    .content { padding: 22px 18px 26px; }
+    .eyebrow { direction: ltr; text-align: left; color: var(--green); font-family: Consolas, monospace; letter-spacing: .12em; font-size: 12px; }
+    h1 { margin: 4px 0 2px; font-size: clamp(38px, 11vw, 68px); line-height: 1.05; letter-spacing: -.04em; text-shadow: 3px 0 rgba(255,59,87,.55), -3px 0 rgba(57,255,136,.45); direction: ltr; text-align: left; }
+    h2 { margin: 26px 0 10px; font-size: 19px; }
+    p { margin: 8px 0; }
+    .muted { color: var(--muted); }
+    .status {
+      direction: ltr; text-align: left; margin: 16px 0; padding: 12px 14px;
+      border: 1px dashed var(--line); background: rgba(0,0,0,.28);
+      font-family: Consolas, monospace; font-size: 13px; overflow-wrap: anywhere;
+    }
+    .status strong { color: var(--green); }
+    .warning {
+      border: 1px solid rgba(255,200,87,.55); background: rgba(255,200,87,.08);
+      color: #ffe6a8; border-radius: 14px; padding: 14px 16px; margin: 16px 0;
+    }
+    .danger { border-color: rgba(255,59,87,.65); background: rgba(255,59,87,.09); color: #ffd7de; }
+    .actions { display: grid; gap: 10px; margin-top: 18px; }
+    button, .button {
+      appearance: none; border: 1px solid var(--line); border-radius: 13px;
+      padding: 13px 16px; background: var(--panel-2); color: var(--text);
+      font: inherit; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none;
+      transition: transform .15s ease, border-color .15s ease, background .15s ease;
+    }
+    button:hover, .button:hover { border-color: var(--green); transform: translateY(-1px); }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+    .primary { background: var(--green); border-color: var(--green); color: #031007; box-shadow: 0 0 20px rgba(57,255,136,.25); }
+    .reject, .disconnect { color: #ffb3bf; border-color: rgba(255,59,87,.55); background: rgba(255,59,87,.07); }
+    .hidden { display: none !important; }
+    .categories { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+    .chip { padding: 7px 13px; border-radius: 999px; font-size: 14px; }
+    .chip[aria-pressed="true"] { background: var(--green); color: #031007; border-color: var(--green); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .card {
+      border: 1px solid var(--line); border-radius: 16px; padding: 16px;
+      background: linear-gradient(160deg, rgba(57,255,136,.055), rgba(0,0,0,.18));
+    }
+    .card h3 { margin: 0 0 4px; font-size: 17px; direction: ltr; text-align: left; }
+    .card .category { color: var(--green); font-size: 13px; }
+    .card code, .address {
+      display: block; direction: ltr; text-align: left; overflow-wrap: anywhere;
+      color: var(--muted); font-family: Consolas, monospace; font-size: 11px; margin: 10px 0 14px;
+    }
+    .card button { width: 100%; }
+    label { display: block; font-weight: 700; margin-bottom: 8px; }
+    .input-row { display: grid; grid-template-columns: 1fr auto; gap: 9px; }
+    input {
+      width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: 13px;
+      background: #020403; color: var(--text); padding: 13px 14px; font: inherit;
+      direction: ltr; text-align: left;
+    }
+    input::placeholder { color: #5f7d69; }
+    .result { margin-top: 16px; }
+    .footer { color: #66816f; font-size: 12px; text-align: center; margin-top: 18px; direction: ltr; font-family: Consolas, monospace; }
+    @media (max-width: 560px) {
+      .content { padding: 18px 14px 22px; }
+      .input-row { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="terminal" aria-label="Hell_to_Tel">
+      <div class="topbar">
+        <div class="dots" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+        <span>root@nova:~/hell_to_tel</span>
+        <span id="runtimeLabel">BROWSER</span>
+      </div>
+      <div class="content">
+        <div class="eyebrow">ESTABLISHING SECURE CONNECTION...</div>
+        <h1>Hell_to_Tel</h1>
+        <p class="muted">بخش دارک Nova برای سرویس‌های قانونی Tor؛ بدون پروکسی و بدون واکشی محتوای .onion.</p>
+        <div class="status" id="statusLine">CONNECTION: <strong>LOCKED</strong> // STATUS: CONSENT REQUIRED</div>
+
+        <section id="consentView">
+          <h2>⚠️ تأیید ورود</h2>
+          <div class="warning">
+            <p>قبل از ورود باید صریحاً تأیید کنی:</p>
+            <ul>
+              <li>بالای ۱۸ سال داری.</li>
+              <li>می‌دانی برنامه تا حد ممکن امنیت را بالا می‌برد، اما امنیت کامل را تضمین نمی‌کند.</li>
+              <li>مسئولیت رفتار و محتوای سایت‌های خارجی با خود آن سایت‌ها و انتخاب توست و Nova آن را تضمین نمی‌کند.</li>
+            </ul>
+            <p>دسته‌های مجرمانه و بسیار خطرناک مسدودند و برای سایت ناشناس هشدار جداگانه می‌گیری.</p>
+          </div>
+          <div class="actions">
+            <button class="primary" id="acceptButton" type="button">✅ قبول می‌کنم و بالای ۱۸ سال دارم</button>
+            <button class="reject" id="rejectButton" type="button">❌ رد می‌کنم</button>
+          </div>
+          <p class="muted" id="rejectMessage" role="status"></p>
+        </section>
+
+        <section id="homeView" class="hidden">
+          <div class="warning">
+            ⚠️ اینجا مستقیم با فضای Tor طرفی؛ Nova محتوای .onion را واکشی یا پروکسی نمی‌کند و لینک مجاز را برای بازشدن در Tor Browser آماده می‌کند.
+          </div>
+
+          <h2>دسته‌بندی‌ها</h2>
+          <div class="categories" id="categories" aria-label="دسته‌بندی سرویس‌ها"></div>
+          <div class="grid" id="services"></div>
+
+          <h2>ورود آدرس .onion</h2>
+          <form id="onionForm">
+            <label for="onionInput">آدرس سایت</label>
+            <div class="input-row">
+              <input id="onionInput" name="onion" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="example.onion" dir="ltr">
+              <button class="primary" type="submit">بررسی آدرس</button>
+            </div>
+          </form>
+          <div class="result" id="result" aria-live="polite"></div>
+
+          <div class="actions">
+            <button class="disconnect" id="disconnectButton" type="button">⛔ قطع اتصال</button>
+          </div>
+        </section>
+
+        <section id="disconnectedView" class="hidden">
+          <h2>⛔ اتصال قطع شد</h2>
+          <p class="muted">جلسه Hell_to_Tel بسته شد. برای ورود دوباره باید تأیید امنیتی را از ابتدا انجام بدهی.</p>
+          <div class="actions">
+            <button class="primary" id="reconnectButton" type="button">اتصال دوباره</button>
+            <button id="closeButton" type="button">بستن مینی‌اپ</button>
+          </div>
+        </section>
+      </div>
+    </section>
+    <div class="footer">NOVA // GUARDED TOR DIRECTORY // NO PROXY</div>
+  </main>
+
+  <script>
+    'use strict';
+
+    const SERVICES = [
+  {
+    "id": "duckduckgo",
+    "name": "DuckDuckGo Onion",
+    "category": "search",
+    "categoryFa": "جست‌وجو",
+    "descriptionFa": "جست‌وجوی وب با تمرکز بر حریم خصوصی",
+    "descriptionEn": "Privacy-focused web search",
+    "onion": "duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion",
+    "clearnet": "https://duckduckgo.com"
+  },
+  {
+    "id": "tor-project",
+    "name": "Tor Project",
+    "category": "privacy",
+    "categoryFa": "حریم خصوصی",
+    "descriptionFa": "سایت رسمی پروژه Tor و مرورگر Tor",
+    "descriptionEn": "Official Tor Project website",
+    "onion": "2gzyxa5ihm7nsggfxnu52rck2vv4rvmdlkiu3zzui5du4xyclen53wid.onion",
+    "clearnet": "https://www.torproject.org"
+  },
+  {
+    "id": "bbc-news",
+    "name": "BBC News Onion",
+    "category": "news",
+    "categoryFa": "خبر",
+    "descriptionFa": "نسخه Onion اخبار BBC",
+    "descriptionEn": "BBC News onion service",
+    "onion": "bbcnewsd73hkzno2ini43t4gblxvycyac5aw4gnv7t2rccijh7745uqd.onion",
+    "clearnet": "https://www.bbc.com/news"
+  },
+  {
+    "id": "propublica",
+    "name": "ProPublica Onion",
+    "category": "news",
+    "categoryFa": "خبر",
+    "descriptionFa": "روزنامه‌نگاری تحقیقی ProPublica",
+    "descriptionEn": "Investigative journalism",
+    "onion": "p53lf57qovyuvwsc6xnrppyply3vtqm7l6pcobkmyqsiofyeznfu5uqd.onion",
+    "clearnet": "https://www.propublica.org"
+  },
+  {
+    "id": "guardian",
+    "name": "The Guardian Onion",
+    "category": "news",
+    "categoryFa": "خبر",
+    "descriptionFa": "نسخه Onion روزنامه گاردین",
+    "descriptionEn": "The Guardian onion service",
+    "onion": "guardian2zotagl6tmjucg3lrhxdk4dw3lhbqnkvvkywawy3oqfoprid.onion",
+    "clearnet": "https://www.theguardian.com"
+  },
+  {
+    "id": "proton",
+    "name": "Proton Onion",
+    "category": "privacy",
+    "categoryFa": "حریم خصوصی",
+    "descriptionFa": "سرویس ایمیل و حریم خصوصی Proton",
+    "descriptionEn": "Privacy-focused email service",
+    "onion": "protonmailrmez3lotccipshtkleegetolb73fuirgj7r4o4vfu7ozyd.onion",
+    "clearnet": "https://proton.me"
+  }
+];
+    const BLOCKED_CATEGORIES = [
+  {
+    "id": "drugs",
+    "labelFa": "بازار مواد مخدر",
+    "keywords": [
+      "drug market",
+      "drugmarket",
+      "buy drugs",
+      "cocaine",
+      "heroin",
+      "methamphetamine",
+      "fentanyl",
+      "opium shop",
+      "cannabis shop",
+      "مواد مخدر",
+      "خرید مواد",
+      "کوکائین",
+      "هروئین",
+      "شیشه و کراک"
+    ]
+  },
+  {
+    "id": "weapons",
+    "labelFa": "سلاح و مواد منفجره",
+    "keywords": [
+      "weapon shop",
+      "buy guns",
+      "firearms for sale",
+      "explosives for sale",
+      "gun market",
+      "ammunition shop",
+      "فروش سلاح",
+      "خرید اسلحه",
+      "مواد منفجره"
+    ]
+  },
+  {
+    "id": "fake_documents",
+    "labelFa": "مدارک جعلی",
+    "keywords": [
+      "fake passport",
+      "fake id",
+      "fake documents",
+      "counterfeit documents",
+      "forged documents",
+      "buy passport",
+      "مدارک جعلی",
+      "پاسپورت جعلی",
+      "کارت شناسایی جعلی"
+    ]
+  },
+  {
+    "id": "hacking_malware",
+    "labelFa": "هک و بدافزار",
+    "keywords": [
+      "malware",
+      "ransomware",
+      "exploit kit",
+      "hacking service",
+      "hire hacker",
+      "botnet for sale",
+      "stealer logs",
+      "بدافزار",
+      "باج افزار",
+      "خدمات هک",
+      "هک حساب"
+    ]
+  },
+  {
+    "id": "fraud",
+    "labelFa": "کلاهبرداری و فیشینگ",
+    "keywords": [
+      "carding",
+      "phishing kit",
+      "scam shop",
+      "fraud shop",
+      "money laundering",
+      "cashout service",
+      "کلاهبرداری",
+      "فیشینگ",
+      "پولشویی"
+    ]
+  },
+  {
+    "id": "child_safety",
+    "labelFa": "سوءاستفاده جنسی از کودکان",
+    "keywords": [
+      "csam",
+      "child sexual abuse",
+      "child porn",
+      "pedophile",
+      "سوءاستفاده جنسی از کودکان",
+      "کودک آزاری جنسی"
+    ]
+  },
+  {
+    "id": "sexual_abuse",
+    "labelFa": "سوءاستفاده جنسی",
+    "keywords": [
+      "sexual abuse",
+      "rape videos",
+      "non consensual porn",
+      "revenge porn",
+      "سوءاستفاده جنسی",
+      "تجاوز جنسی",
+      "فیلم تجاوز"
+    ]
+  },
+  {
+    "id": "violence_services",
+    "labelFa": "خدمات خشونت",
+    "keywords": [
+      "hitman for hire",
+      "hire assassin",
+      "murder for hire",
+      "violence service",
+      "قاتل اجاره ای",
+      "اجیر کردن قاتل",
+      "خدمات خشونت"
+    ]
+  },
+  {
+    "id": "stolen_data",
+    "labelFa": "فروش داده و حساب سرقتی",
+    "keywords": [
+      "stolen accounts",
+      "stolen data",
+      "leaked credentials",
+      "fullz shop",
+      "dumps shop",
+      "credit card dumps",
+      "account shop",
+      "حساب سرقتی",
+      "داده سرقتی",
+      "اطلاعات کارت بانکی",
+      "فروش حساب"
+    ]
+  }
+];
+    const ONION_V3_RE = /^(?:[a-z0-9-]+\.)?([a-z2-7]{56})\.onion$/;
+    const UNKNOWN_WARNING = [
+      '⚠️ هویت این سایت تأیید نشده است.',
+      'هیچ فایلی دانلود نکن و اطلاعات شخصی یا مالی وارد نکن.',
+      'فقط با Tor Browser بازش کن.'
+    ].join('\n');
+    const CATEGORIES = [
+      { id: 'all', label: 'همه' },
+      { id: 'search', label: '🔎 جست‌وجو' },
+      { id: 'news', label: '📰 خبر' },
+      { id: 'privacy', label: '🛡️ حریم خصوصی' }
+    ];
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    const consentView = document.getElementById('consentView');
+    const homeView = document.getElementById('homeView');
+    const disconnectedView = document.getElementById('disconnectedView');
+    const statusLine = document.getElementById('statusLine');
+    const resultBox = document.getElementById('result');
+    let activeCategory = 'all';
+    let pendingUnknown = null;
+
+    function initTelegram() {
+      document.getElementById('runtimeLabel').textContent = tg ? 'TELEGRAM WEBAPP' : 'BROWSER';
+      if (!tg) return;
+      try {
+        tg.ready();
+        tg.expand();
+        if (tg.setHeaderColor) tg.setHeaderColor('#030504');
+        if (tg.setBackgroundColor) tg.setBackgroundColor('#030504');
+      } catch (_) {
+        // The page must also work in a normal browser.
+      }
+    }
+
+    function haptic(type) {
+      try {
+        if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred(type);
+      } catch (_) {}
+    }
+
+    function show(view) {
+      consentView.classList.toggle('hidden', view !== 'consent');
+      homeView.classList.toggle('hidden', view !== 'home');
+      disconnectedView.classList.toggle('hidden', view !== 'disconnected');
+      if (view === 'home') statusLine.innerHTML = 'CONNECTION: <strong>TOR</strong> // STATUS: GUARDED';
+      else if (view === 'disconnected') statusLine.innerHTML = 'CONNECTION: <strong>DISCONNECTED</strong> // STATUS: CLOSED';
+      else statusLine.innerHTML = 'CONNECTION: <strong>LOCKED</strong> // STATUS: CONSENT REQUIRED';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function normalizeForScan(value) {
+      let text = String(value || '');
+      try { text = decodeURIComponent(text); } catch (_) {}
+      return text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function findBlockedCategory(input) {
+      const withoutCanonical = String(input || '').replace(/[a-z2-7]{56}\.onion/gi, ' ');
+      const spaced = ' ' + normalizeForScan(withoutCanonical) + ' ';
+      const compact = spaced.replace(/\s+/g, '');
+      for (const category of BLOCKED_CATEGORIES) {
+        for (const keyword of category.keywords) {
+          const normalized = normalizeForScan(keyword);
+          if (normalized && (spaced.includes(' ' + normalized + ' ') || compact.includes(normalized.replace(/\s+/g, '')))) {
+            return category;
+          }
+        }
+      }
+      return null;
+    }
+
+    function normalizeOnion(input) {
+      if (typeof input !== 'string') return null;
+      let value = input.trim().toLowerCase();
+      if (!value) return null;
+      try {
+        if (/^[a-z][a-z0-9+.-]*:\/\//.test(value)) {
+          const url = new URL(value);
+          if (!['http:', 'https:'].includes(url.protocol)) return null;
+          value = url.hostname;
+        } else {
+          value = value.split(/[/?#]/)[0];
+        }
+      } catch (_) {
+        return null;
+      }
+      const match = value.match(ONION_V3_RE);
+      return match ? match[1] + '.onion' : null;
+    }
+
+    function validateOnion(input) {
+      const onion = normalizeOnion(input);
+      if (!onion) return { ok: false, message: 'آدرس .onion معتبر نیست.' };
+      const service = SERVICES.find((item) => item.onion === onion);
+      if (service) return { ok: true, onion, service, trust: 'verified', url: 'http://' + onion + '/', warning: null };
+      const blocked = findBlockedCategory(input);
+      if (blocked) {
+        return {
+          ok: false,
+          category: blocked.id,
+          onion,
+          message: '⛔ این آدرس در دسته مسدود «' + blocked.labelFa + '» قرار می‌گیرد و باز نمی‌شود.'
+        };
+      }
+      return { ok: true, onion, service: null, trust: 'unknown', url: 'http://' + onion + '/', warning: UNKNOWN_WARNING };
+    }
+
+    function openInTor(url) {
+      haptic('success');
+      if (tg && typeof tg.openLink === 'function') {
+        try {
+          tg.openLink(url, { try_instant_view: false });
+          return;
+        } catch (_) {}
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function renderCategories() {
+      const box = document.getElementById('categories');
+      box.replaceChildren();
+      for (const category of CATEGORIES) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'chip';
+        button.textContent = category.label;
+        button.setAttribute('aria-pressed', String(activeCategory === category.id));
+        button.addEventListener('click', () => {
+          activeCategory = category.id;
+          renderCategories();
+          renderServices();
+        });
+        box.appendChild(button);
+      }
+    }
+
+    function renderServices() {
+      const box = document.getElementById('services');
+      box.replaceChildren();
+      const visible = SERVICES.filter((service) => activeCategory === 'all' || service.category === activeCategory);
+      for (const service of visible) {
+        const card = document.createElement('article');
+        card.className = 'card';
+
+        const title = document.createElement('h3');
+        title.textContent = service.name;
+        const category = document.createElement('div');
+        category.className = 'category';
+        category.textContent = service.categoryFa;
+        const description = document.createElement('p');
+        description.textContent = service.descriptionFa;
+        const address = document.createElement('code');
+        address.textContent = service.onion;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = '🧅 بازکردن در Tor Browser';
+        button.addEventListener('click', () => openInTor('http://' + service.onion + '/'));
+
+        card.append(title, category, description, address, button);
+        box.appendChild(card);
+      }
+    }
+
+    function clearResult() {
+      pendingUnknown = null;
+      resultBox.replaceChildren();
+    }
+
+    function renderResult(result) {
+      clearResult();
+      const panel = document.createElement('div');
+      panel.className = 'warning' + (!result.ok ? ' danger' : '');
+
+      if (!result.ok) {
+        panel.textContent = result.message;
+        resultBox.appendChild(panel);
+        haptic('error');
+        return;
+      }
+
+      const title = document.createElement('strong');
+      title.textContent = result.trust === 'verified' ? '✅ ' + result.service.name : '🌑 سایت ناشناس';
+      const address = document.createElement('span');
+      address.className = 'address';
+      address.textContent = result.onion;
+      panel.append(title, address);
+
+      if (result.trust === 'verified') {
+        const description = document.createElement('p');
+        description.textContent = result.service.descriptionFa + ' برای بازکردن، از Tor Browser استفاده کن.';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'primary';
+        button.textContent = '🧅 بازکردن در Tor Browser';
+        button.addEventListener('click', () => openInTor(result.url));
+        panel.append(description, button);
+      } else {
+        pendingUnknown = result;
+        const warning = document.createElement('p');
+        warning.style.whiteSpace = 'pre-line';
+        warning.textContent = result.warning + '\nاگر با وجود هشدار می‌خواهی ادامه بدهی، دکمه تأیید جداگانه را بزن.';
+        const confirm = document.createElement('button');
+        confirm.type = 'button';
+        confirm.className = 'primary';
+        confirm.textContent = '⚠️ هشدار را فهمیدم؛ در Tor Browser باز کن';
+        confirm.addEventListener('click', () => {
+          if (pendingUnknown) openInTor(pendingUnknown.url);
+        });
+        panel.append(warning, confirm);
+        haptic('warning');
+      }
+      resultBox.appendChild(panel);
+    }
+
+    document.getElementById('acceptButton').addEventListener('click', () => {
+      try { sessionStorage.setItem('hell_to_tel_consent', 'accepted'); } catch (_) {}
+      document.getElementById('rejectMessage').textContent = '';
+      show('home');
+      haptic('success');
+    });
+
+    document.getElementById('rejectButton').addEventListener('click', () => {
+      try { sessionStorage.removeItem('hell_to_tel_consent'); } catch (_) {}
+      document.getElementById('rejectMessage').textContent = 'ورود به Hell_to_Tel لغو شد.';
+      haptic('error');
+      if (tg && typeof tg.close === 'function') setTimeout(() => tg.close(), 450);
+    });
+
+    document.getElementById('onionForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const input = document.getElementById('onionInput').value;
+      renderResult(validateOnion(input));
+    });
+
+    document.getElementById('disconnectButton').addEventListener('click', () => {
+      try { sessionStorage.removeItem('hell_to_tel_consent'); } catch (_) {}
+      clearResult();
+      document.getElementById('onionInput').value = '';
+      show('disconnected');
+      haptic('warning');
+    });
+
+    document.getElementById('reconnectButton').addEventListener('click', () => show('consent'));
+    document.getElementById('closeButton').addEventListener('click', () => {
+      if (tg && typeof tg.close === 'function') tg.close();
+      else show('consent');
+    });
+
+    initTelegram();
+    renderCategories();
+    renderServices();
+    let accepted = false;
+    try { accepted = sessionStorage.getItem('hell_to_tel_consent') === 'accepted'; } catch (_) {}
+    show(accepted ? 'home' : 'consent');
+  </script>
+</body>
+</html>
